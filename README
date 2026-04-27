@@ -1,0 +1,142 @@
+
+# AI Chat Subscription API
+
+---
+
+AI Chat Subscription API
+
+Overview
+This project simulates the core backend of a consumer-facing AI chat application with a subscription-based model.
+
+The goal is to demonstrate how to structure a scalable Node.js API that integrates AI capabilities while enforcing usage limits based on user plans.
+
+This is not just a simple endpoint — it models real-world concerns such as subscription enforcement, rate limiting, and clean architecture.
+
+---
+
+Core Concepts
+
+AI Interaction
+A chat endpoint that simulates interaction with an LLM (mocked to avoid external dependencies and cost).
+
+Subscription System
+Users are assigned a plan that controls how they can use the system:
+
+* FREE → limited usage
+* PRO → unlimited usage
+
+Rate Limiting
+FREE users are restricted to 5 requests per day.
+Limits automatically reset daily.
+
+Middleware-Driven Control
+Subscription and rate limiting logic are handled via middleware, keeping business logic clean and reusable.
+
+---
+
+Tech Stack
+
+* Node.js
+* TypeScript
+* Express
+* SQLite (lightweight persistence layer)
+
+---
+
+How to Run
+
+1. Install dependencies
+   npm install
+
+2. Start the development server
+   npx ts-node-dev src/server.ts
+
+3. Server will be available at
+   [http://localhost:3000](http://localhost:3000)
+
+---
+
+API
+
+POST /chat
+
+Headers
+x-user-id: <USER_ID>
+
+Body
+{
+"message": "Hello AI"
+}
+
+Response
+{
+"response": "🤖 AI says: You said "Hello AI""
+}
+
+---
+
+How It Works
+
+1. Request hits /chat endpoint
+2. Subscription middleware is executed
+3. User is fetched from the database
+4. If PRO → request proceeds immediately
+5. If FREE → rate limit is checked
+6. If limit exceeded → request is rejected (429)
+7. Otherwise → request is processed and counter is updated
+8. Message is sent to the mocked LLM service
+9. Response is returned to the client
+
+---
+
+Architecture Decisions
+
+Separation of Concerns
+The codebase is divided into layers:
+
+* Routes → define endpoints
+* Controllers → handle request/response
+* Services → contain business logic (LLM interaction)
+* Middleware → cross-cutting concerns (subscription, rate limiting)
+* Database layer → persistence
+
+Why Middleware for Subscription
+Subscription enforcement is a cross-cutting concern and should not pollute business logic.
+Using middleware keeps the system modular and easy to extend.
+
+Why Mock the LLM
+Avoids unnecessary API costs while keeping the integration point clear.
+The system can be easily switched to a real provider like OpenAI.
+
+Why SQLite
+Chosen for simplicity and zero setup.
+In production, this could be replaced by PostgreSQL or another scalable database.
+
+Rate Limiting Strategy
+Implemented manually to demonstrate understanding of state management.
+In production, this would likely be handled using Redis for distributed systems.
+
+---
+
+Future Improvements
+
+* Integrate real LLM provider (e.g., OpenAI)
+* Add Stripe integration for subscription upgrades
+* Introduce authentication (JWT or OAuth)
+* Replace SQLite with PostgreSQL
+* Use Redis for distributed rate limiting
+* Add structured logging (e.g., pino)
+* Add automated tests (unit + integration)
+* Introduce request tracing and observability
+
+---
+
+What This Demonstrates
+
+* Ability to design backend systems beyond CRUD
+* Understanding of real-world SaaS constraints (usage limits, subscriptions)
+* Clean and scalable project structure
+* Awareness of production-grade improvements
+
+---
+
